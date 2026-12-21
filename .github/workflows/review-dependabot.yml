@@ -29,18 +29,21 @@ jobs:
       with:
         claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         github_token: ${{ github.token }}
-        allowed_bots: "dependabot[bot]"
+        allowed_bots: "dependabot[bot],leagueplans-scala-steward[bot]"
         prompt: |
           Pull request #${{ github.event.pull_request.number }} in ${{ github.repository }} was opened
-          by Dependabot to update dependencies. Its description holds the release notes and commit
-          lists for each update.
+          by a bot to update dependencies: Dependabot, or Scala Steward for the sbt build.
+          Dependabot's descriptions hold each update's release notes and commits. Scala Steward's
+          link to each update's release notes, changelog and version diff instead.
 
           1. Read the description and diff with `gh pr view` and `gh pr diff`.
           2. Make sure you have the full release notes for every version between the old and new
              version of each update. Dependabot cuts long notes short, and leaves out some versions
-             when there are many. Wherever the description's notes are cut short or missing, find
-             the releases with `gh release list --repo <owner/repo>` and read each one with
-             `gh release view <tag> --repo <owner/repo>`. This step is required, not optional:
+             when there are many. Scala Steward only links to them. Wherever the description's
+             notes are cut short, missing or only linked, find the releases with
+             `gh release list --repo <owner/repo>` and read each one with
+             `gh release view <tag> --repo <owner/repo>`, or read the project's changelog on
+             github.com with WebFetch. This step is required, not optional:
              don't assess an update until you've read all its notes. If you can't get some of
              them, name the versions you couldn't read in the verdict line.
           3. Find how this repository uses each updated dependency, under .github/ and anywhere
@@ -57,7 +60,7 @@ jobs:
           Be brief where nothing applies.
         claude_args: >-
           --max-turns 30
-          --allowedTools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh release list:*),Bash(gh release view:*)"
+          --allowedTools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh release list:*),Bash(gh release view:*),WebFetch(domain:github.com),WebFetch(domain:raw.githubusercontent.com)"
           --json-schema '{"type":"object","properties":{"summary":{"type":"string"}},"required":["summary"]}'
 
   comment:
