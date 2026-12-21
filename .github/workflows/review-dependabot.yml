@@ -1,4 +1,4 @@
-name: Review Dependabot PR
+name: Review Dependabot PR (shared workflow)
 on:
   workflow_call:
     secrets:
