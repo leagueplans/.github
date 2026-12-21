@@ -35,11 +35,17 @@ jobs:
           by Dependabot to update dependencies. Its description holds the release notes and commit
           lists for each update.
 
-          1. Read the description and diff with `gh pr view` and `gh pr diff`. If a description's
-             release notes are cut short, read the rest with `gh release view --repo <owner/repo>`.
-          2. Find how this repository uses each updated dependency, under .github/ and anywhere
+          1. Read the description and diff with `gh pr view` and `gh pr diff`.
+          2. Make sure you have the full release notes for every version between the old and new
+             version of each update. Dependabot cuts long notes short, and leaves out some versions
+             when there are many. Wherever the description's notes are cut short or missing, find
+             the releases with `gh release list --repo <owner/repo>` and read each one with
+             `gh release view <tag> --repo <owner/repo>`. This step is required, not optional:
+             don't assess an update until you've read all its notes. If you can't get some of
+             them, name the versions you couldn't read in the verdict line.
+          3. Find how this repository uses each updated dependency, under .github/ and anywhere
              else it appears.
-          3. Decide which changes affect this repository: breaking changes, changed defaults,
+          4. Decide which changes affect this repository: breaking changes, changed defaults,
              removed or renamed inputs, new runtime requirements, security fixes for features we
              use. Ignore changes to features we don't use.
 
@@ -51,7 +57,7 @@ jobs:
           Be brief where nothing applies.
         claude_args: >-
           --max-turns 30
-          --allowedTools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh release view:*)"
+          --allowedTools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh release list:*),Bash(gh release view:*)"
           --json-schema '{"type":"object","properties":{"summary":{"type":"string"}},"required":["summary"]}'
 
   comment:
