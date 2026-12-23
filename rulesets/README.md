@@ -10,10 +10,32 @@ Nothing automated pushes to a default branch: Pages deploys from Actions, and ev
 
 The code owners are whoever the repository's `.github/CODEOWNERS` names, in the version on its default branch. Without that file, an approval from anyone with write access is enough, so add it to a new repository before relying on the rule.
 
-To apply the ruleset to a new repository:
+## Other branches
+
+[`other-branches.json`](other-branches.json) stops anyone but an admin creating, pushing to, or deleting any other branch, so that write access alone isn't enough to change someone else's pull request. Some branches are left open, for whatever automation opens pull requests from them:
+
+- `claude/` and `claude-idle/`, for Claude.
+- `dependabot/`, for Dependabot.
+
+Some repositories' copies allow more than the file here:
+
+- [leagueplans.github.io](https://github.com/leagueplans/leagueplans.github.io) leaves `scraper/` open for its Scrape workflow, and lets Scala Steward's GitHub App bypass the ruleset.
+- [map-tiles](https://github.com/leagueplans/map-tiles) leaves `update-map` open for its Update the map workflow.
+
+A new workflow that pushes a branch needs that branch added to its repository's copy, under `exclude`.
+
+## Applying and changing them
+
+To apply a ruleset to a new repository:
 
 ```sh
-gh api --method POST repos/leagueplans/<repository>/rulesets --input rulesets/default-branch.json
+gh api --method POST repos/leagueplans/<repository>/rulesets --input rulesets/<file>.json
 ```
 
-To change it, edit the file here and update each repository's copy, found with `gh api repos/leagueplans/<repository>/rulesets`, with `gh api --method PUT repos/leagueplans/<repository>/rulesets/<id> --input rulesets/default-branch.json`.
+To change one, edit the file here and update each repository's copy, found with `gh api repos/leagueplans/<repository>/rulesets`:
+
+```sh
+gh api --method PUT repos/leagueplans/<repository>/rulesets/<id> --input rulesets/<file>.json
+```
+
+That replaces the whole copy, so add back anything that the repository allows and the file doesn't.
