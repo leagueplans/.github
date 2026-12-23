@@ -12,8 +12,8 @@ permissions: {}
 
 jobs:
   review:
-    # https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md
-    runs-on: ubuntu-24.04
+    # https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2604-Readme.md
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       pull-requests: read
@@ -65,7 +65,7 @@ jobs:
 
   comment:
     needs: review
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       pull-requests: write
     steps:
