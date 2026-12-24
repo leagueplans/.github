@@ -1,6 +1,6 @@
 # Configuration for leagueplans' repositories
 
-What the organisation's repositories share: the [workflow](.github/workflows/review-dependabot.yml) that reviews dependency updates, the [rulesets](rulesets/README.md) that protect branches, and the [organisation's profile](profile/README.md). GitHub Free has few organisation-wide settings, so each repository is set up on its own, as below.
+What the organisation's repositories share: the workflows that [review dependency updates](.github/workflows/review-dependabot.yml) and [act on feedback on pull requests](.github/workflows/pr-feedback.yml), the [rulesets](rulesets/README.md) that protect branches, and the [organisation's profile](profile/README.md). GitHub Free has few organisation-wide settings, so each repository is set up on its own, as below.
 
 ## Setting up a repository
 
@@ -10,6 +10,7 @@ These commands need admin access to the repository, and run from the root of thi
    - `.github/CODEOWNERS`, which the default branch's ruleset relies on.
    - `.github/dependabot.yml`, with an entry for each kind of dependency the repository has.
    - `.github/workflows/review-dependabot.yml`, which calls the shared workflow. The organisation's Dependabot secret `CLAUDE_CODE_OAUTH_TOKEN` has to be available to the repository.
+   - `.github/workflows/pr-feedback.yml`, which calls the shared workflow. The organisation's Actions secrets `PR_FEEDBACK_URL` and `PR_FEEDBACK_TOKEN` have to be available to the repository.
 
 2. **Apply the settings:**
 
