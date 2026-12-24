@@ -19,6 +19,7 @@ The code owners are whoever the repository's `.github/CODEOWNERS` names, in the 
 
 Some repositories' copies allow more than the file here:
 
+- [game-data](https://github.com/leagueplans/game-data) leaves `update-items` open for its Update the items workflow.
 - [leagueplans.github.io](https://github.com/leagueplans/leagueplans.github.io) leaves `scraper/` open for its Scrape workflow, and lets Scala Steward's GitHub App bypass the ruleset.
 - [map-tiles](https://github.com/leagueplans/map-tiles) leaves `update-map` open for its Update the map workflow.
 
