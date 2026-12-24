@@ -28,6 +28,9 @@ These commands need admin access to the repository, and run from the root of thi
    # Known vulnerabilities in dependencies are listed under the Security tab
    gh api --method PUT "repos/$repo/vulnerability-alerts"
 
+   # Dependabot opens pull requests that fix them, without the wait that other updates have
+   gh api --method PUT "repos/$repo/automated-security-fixes"
+
    # Workflows' tokens are read-only unless a job asks for more, and workflows can open pull requests
    gh api --method PUT "repos/$repo/actions/permissions/workflow" \
      -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true
