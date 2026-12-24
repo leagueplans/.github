@@ -13,9 +13,11 @@ on:
 # Anyone can comment on a public repository's pull requests, so:
 # - The job runs only for the maintainer's account. It's matched by ID, as a username can change
 #   hands.
-# - It covers only pull requests that the maintainer, Claude, Dependabot, or Scala Steward opened,
-#   from the repository's own branches. The session runs the pull request's code, and only people
-#   with write access can push to those.
+# - It covers only pull requests that the maintainer, Claude, Dependabot, Scala Steward, or the
+#   repository's own workflows opened, from the repository's own branches. The session runs the pull
+#   request's code, and only people with write access can push to those.
+# - The workflows that open pull requests must start only on a schedule or by hand, which needs write
+#   access, so that nobody else can have one opened.
 # - The session is told which pull request to look at, and nothing that anyone wrote.
 #
 # Nothing here checks out or runs the pull request's code. The token can only start that one kind of
@@ -49,10 +51,10 @@ jobs:
         SESSION_URL: ${{ secrets.PR_FEEDBACK_URL }}
         SESSION_TOKEN: ${{ secrets.PR_FEEDBACK_TOKEN }}
       run: |
-        # The accounts are DanielMoss, DanielMoss-claude, dependabot[bot], and
-        # leagueplans-scala-steward[bot]
+        # The accounts are DanielMoss, DanielMoss-claude, dependabot[bot],
+        # leagueplans-scala-steward[bot], and github-actions[bot]
         ours="$(gh api "repos/$REPO/pulls/$PR" --jq \
-          ".state == \"open\" and .head.repo.full_name == \"$REPO\" and (.user.id | IN(25806275, 372104014, 49699333, 371654725))")"
+          ".state == \"open\" and .head.repo.full_name == \"$REPO\" and (.user.id | IN(25806275, 372104014, 49699333, 371654725, 41898282))")"
         if [ "$ours" != true ]; then
           echo "Not an open pull request of ours, from a branch in this repository, so there's nothing to start."
           exit 0
