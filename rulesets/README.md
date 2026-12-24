@@ -12,7 +12,7 @@ The code owners are whoever the repository's `.github/CODEOWNERS` names, in the 
 
 ## Other branches
 
-[`other-branches.json`](other-branches.json) stops anyone but an admin creating, pushing to, or deleting any other branch, so that write access alone isn't enough to change someone else's pull request. Some branches are left open, for whatever automation opens pull requests from them:
+[`other-branches.json`](other-branches.json) stops anyone but an admin creating or deleting any other branch. Write access is enough to push to one that exists, so that Claude can make changes when the maintainer asks for them on a pull request, whoever opened it. A push cancels the pull request's approval, so nothing added this way is merged unseen. Some branches can also be created and deleted, for whatever automation opens pull requests from them:
 
 - `claude/` and `claude-idle/`, for Claude.
 - `dependabot/`, for Dependabot.

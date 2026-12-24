@@ -1,0 +1,22 @@
+name: PR feedback
+on:
+  issue_comment:
+    types: [created]
+  # Covers inline comments too, which are submitted as part of a review
+  pull_request_review:
+    types: [submitted]
+
+# Lets the maintainer ask for changes to a pull request, by mentioning @claude in a comment or review.
+# The work happens in the organisation's shared workflow; see its comments for whose comments and
+# pull requests count.
+permissions: {}
+
+jobs:
+  start-session:
+    # The ceiling for the shared workflow's job
+    permissions:
+      pull-requests: read
+    uses: leagueplans/.github/.github/workflows/pr-feedback.yml@main
+    secrets:
+      PR_FEEDBACK_URL: ${{ secrets.PR_FEEDBACK_URL }}
+      PR_FEEDBACK_TOKEN: ${{ secrets.PR_FEEDBACK_TOKEN }}
