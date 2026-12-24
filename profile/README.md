@@ -5,6 +5,7 @@ Plan your next Old School RuneScape adventure at [leagueplans.com](https://www.l
 ### Repositories
 
 - [.github](https://github.com/leagueplans/.github): cross-repository configuration.
+- [game-data](https://github.com/leagueplans/game-data): the game data behind the planner, starting with items.
 - [leagueplans.github.io](https://github.com/leagueplans/leagueplans.github.io): where leagueplans is built, and where to report bugs and suggest ideas.
 - [map-tiles](https://github.com/leagueplans/map-tiles): hosts the map's images.
 
