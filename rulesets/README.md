@@ -25,6 +25,10 @@ Some repositories' copies allow more than the file here:
 
 A new workflow that pushes a branch needs that branch added to its repository's copy, under `exclude`.
 
+## Tags
+
+[`tags.json`](tags.json) stops anyone but an admin creating, moving, or deleting tags. The other repositories use this one's workflows at `main`, and GitHub prefers a tag to a branch of the same name, so a tag called `main` would replace those workflows, two of which are given secrets.
+
 ## Applying and changing them
 
 To apply a ruleset to a new repository:

@@ -1,6 +1,6 @@
 # Configuration for leagueplans' repositories
 
-What the organisation's repositories share: the workflows that [review dependency updates](.github/workflows/review-dependabot.yml) and [act on feedback on pull requests](.github/workflows/pr-feedback.yml), the [rulesets](rulesets/README.md) that protect branches, and the [organisation's profile](profile/README.md). GitHub Free has few organisation-wide settings, so each repository is set up on its own, as below.
+What the organisation's repositories share: the workflows that [review dependency updates](.github/workflows/review-dependabot.yml) and [act on feedback on pull requests](.github/workflows/pr-feedback.yml), the [rulesets](rulesets/README.md) that protect branches and tags, and the [organisation's profile](profile/README.md). GitHub Free has few organisation-wide settings, so each repository is set up on its own, as below.
 
 ## Setting up a repository
 
@@ -44,6 +44,7 @@ These commands need admin access to the repository, and run from the root of thi
    ```sh
    gh api --method POST "repos/$repo/rulesets" --input rulesets/default-branch.json
    gh api --method POST "repos/$repo/rulesets" --input rulesets/other-branches.json
+   gh api --method POST "repos/$repo/rulesets" --input rulesets/tags.json
    ```
 
    If one of the repository's workflows pushes a branch, [allow that branch](rulesets/README.md#other-branches) too.
