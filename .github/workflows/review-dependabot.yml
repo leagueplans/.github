@@ -7,13 +7,21 @@ on:
 
 # Claude reads release notes, which are third-party text, so the job it runs in can only read.
 # It hands its summary back as structured output, and a second job, which runs no AI and reads
-# nothing from the PR, posts it. Text in the release notes can at worst bend the summary's wording.
+# nothing from the PR, posts it. It has no commands to run, as `gh` can be pointed at any server, so text
+# in the release notes can at worst bend the summary's wording.
 permissions: {}
 
 jobs:
   review:
+    # Claude takes its settings from the pull request's base, and they can run commands, so only updates
+    # to the default branch count. The caller's check is of who pushed, not of whose pull request it is.
+    if: >-
+      github.event.pull_request.base.ref == github.event.repository.default_branch
+      && github.event.pull_request.head.repo.id == github.event.repository.id
+      && contains(fromJSON('["dependabot[bot]", "leagueplans-scala-steward[bot]"]'), github.event.pull_request.user.login)
     # https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2604-Readme.md
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     permissions:
       contents: read
       pull-requests: read
@@ -23,6 +31,15 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
+
+    - name: Fetch the pull request
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        PR: ${{ github.event.pull_request.number }}
+      run: |
+        gh pr view "$PR" --json title,body --jq '"# " + .title + "\n\n" + .body' > "$RUNNER_TEMP/pull-request.md"
+        gh pr diff "$PR" > "$RUNNER_TEMP/pull-request.diff"
 
     - id: claude
       uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
@@ -36,14 +53,15 @@ jobs:
           Dependabot's descriptions hold each update's release notes and commits. Scala Steward's
           link to each update's release notes, changelog and version diff instead.
 
-          1. Read the description and diff with `gh pr view` and `gh pr diff`.
+          1. Read the description in ${{ runner.temp }}/pull-request.md and the diff in
+             ${{ runner.temp }}/pull-request.diff.
           2. Make sure you have the full release notes for every version between the old and new
              version of each update. Dependabot cuts long notes short, and leaves out some versions
              when there are many. Scala Steward only links to them. Wherever the description's
-             notes are cut short, missing or only linked, find the releases with
-             `gh release list --repo <owner/repo>` and read each one with
-             `gh release view <tag> --repo <owner/repo>`, or read the project's changelog on
-             github.com with WebFetch. This step is required, not optional:
+             notes are cut short, missing or only linked, use WebFetch to find the releases at
+             https://github.com/<owner>/<repo>/releases and read each one at
+             https://github.com/<owner>/<repo>/releases/tag/<tag>, asking for its full text, or
+             read the project's changelog on github.com. This step is required, not optional:
              don't assess an update until you've read all its notes. If you can't get some of
              them, name the versions you couldn't read in the verdict line.
           3. Find how this repository uses each updated dependency, under .github/ and anywhere
@@ -60,12 +78,15 @@ jobs:
           Be brief where nothing applies.
         claude_args: >-
           --max-turns 30
-          --allowedTools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh release list:*),Bash(gh release view:*),WebFetch(domain:github.com),WebFetch(domain:raw.githubusercontent.com)"
+          --setting-sources user
+          --disallowedTools "Bash"
+          --allowedTools "Read,Grep,Glob,WebFetch(domain:github.com),WebFetch(domain:raw.githubusercontent.com)"
           --json-schema '{"type":"object","properties":{"summary":{"type":"string"}},"required":["summary"]}'
 
   comment:
     needs: review
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     permissions:
       pull-requests: write
     steps:
@@ -79,6 +100,7 @@ jobs:
         SHA: ${{ github.event.pull_request.head.sha }}
         SUMMARY: ${{ needs.review.outputs.summary }}
       run: |
+        set -o pipefail
         marker='<!-- dependabot-review -->'
         body="$(printf '%s\n%s\n\n---\n<sub>Reviewed by Claude. Last checked at commit %s.</sub>' \
           "$marker" "$SUMMARY" "${SHA:0:7}")"
